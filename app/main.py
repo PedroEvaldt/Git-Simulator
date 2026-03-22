@@ -1,18 +1,22 @@
 import argparse
+from pathlib import Path
 
 from app.commands import (
     cmd_cat_file,
+    cmd_clone,
     cmd_commit_tree,
     cmd_hash_object,
     cmd_init,
     cmd_ls_tree,
     cmd_write_tree,
+    cmd_checkout
 )
 from app.repository import Repository
 
 
 def main() -> None:
-    repo = Repository()
+    working_tree = Path.cwd()
+    repo = Repository(working_tree)
 
     parser = argparse.ArgumentParser(prog="Git", description="Basic git implementation")
     subparsers = parser.add_subparsers(
@@ -99,6 +103,25 @@ def main() -> None:
     commit_tree_parser.set_defaults(
         func=lambda args: cmd_commit_tree(repo, args.c_tree_hash, args.message, args.parent)
     )
+    
+    # git checkout
+    checkout_parser = subparsers.add_parser(
+            "checkout", help="Checkout a commit into the working directory")
+    checkout_parser.add_argument(
+            "commit_sha", type=str, help="SHA-1 hash of the commit object")
+    checkout_parser.set_defaults(
+            func= lambda args: cmd_checkout(repo, args.commit_sha)
+            )
+
+    # git clone
+    clone_parser = subparsers.add_parser(
+            "clone", help="Clone a remote repository to your working directory")
+    clone_parser.add_argument(
+            "repo_url", type=str, help="Remote repository url")
+    clone_parser.add_argument(
+            "directory", type=str, help="Target directory for the cloned repository")
+    clone_parser.set_defaults(
+            func= lambda args: cmd_clone(repo, args.repo_url, args.directory))
 
     args = parser.parse_args()
     args.func(args)

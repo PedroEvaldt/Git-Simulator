@@ -38,3 +38,14 @@ def serialize_commit(
     lines.append("")
     lines.append(message)
     return ("\n".join(lines) + "\n").encode("utf-8")
+
+def parse_commit(body: bytes) -> str:
+    body_str = body.decode("utf-8")
+    for line in body_str.split("\n"):
+        if line.startswith("tree "):
+            line_to_find = line
+            _, sha = line_to_find.split(" ", 1)
+            return sha
+    
+    raise ValueError("Invalid commit: missing tree")
+

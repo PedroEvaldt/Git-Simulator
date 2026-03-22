@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from app import objects
 from app.repository import Repository
+from app.transport import clone_remote
 
 
 def cmd_init(repo: Repository) -> None:
@@ -102,3 +103,12 @@ def cmd_commit_tree(
     body = objects.serialize_commit(tree_sha, author, message, parent_sha)
     sha = repo.store.write(body, "commit")
     print(sha)
+
+def cmd_checkout(repo: Repository, commit_sha: str) -> None:
+    repo.checkout_commit(commit_sha)
+
+def cmd_clone(repo: Repository, repo_url: str, directory: str) -> None:
+    target = Path(directory)
+    target.mkdir(parents=True, exist_ok=True)
+    target_repo = Repository(target)
+    clone_remote(target_repo, repo_url)
